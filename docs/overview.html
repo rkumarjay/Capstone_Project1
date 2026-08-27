@@ -1,0 +1,626 @@
+<title>Inside InsightForge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+
+<style>
+  :root {
+    --ground:   #f2f5f4;
+    --surface:  #ffffff;
+    --sunk:     #e9edec;
+    --ink:      #101719;
+    --ink-2:    #35474a;
+    --muted:    #5d6f71;
+    --rule:     #d9e0de;
+    --accent:   #0c6b60;
+    --accent-soft: #e2efec;
+    --signal:   #9a5b12;
+    --shadow:   0 1px 2px rgba(16,23,25,.05), 0 8px 24px -16px rgba(16,23,25,.22);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:  #0e1315;
+      --surface: #151d1f;
+      --sunk:    #1b2426;
+      --ink:     #e9efee;
+      --ink-2:   #bcccca;
+      --muted:   #8b9d9c;
+      --rule:    #26312f;
+      --accent:  #55c3b1;
+      --accent-soft: #14302d;
+      --signal:  #d09a4e;
+      --shadow:  0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:  #0e1315;
+    --surface: #151d1f;
+    --sunk:    #1b2426;
+    --ink:     #e9efee;
+    --ink-2:   #bcccca;
+    --muted:   #8b9d9c;
+    --rule:    #26312f;
+    --accent:  #55c3b1;
+    --accent-soft: #14302d;
+    --signal:  #d09a4e;
+    --shadow:  0 1px 2px rgba(0,0,0,.4), 0 8px 24px -16px rgba(0,0,0,.7);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px 96px; }
+  .measure { max-width: 66ch; }
+
+  h1, h2, h3 { font-family: "IBM Plex Serif", Georgia, serif; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.1rem, 4.4vw, 3rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+  h2 { font-size: 1.55rem; font-weight: 600; letter-spacing: -.01em; }
+  h3 { font-size: 1.06rem; font-weight: 600; font-family: "IBM Plex Sans", sans-serif; }
+  p { margin: 0; }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: .72rem; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); margin: 0;
+  }
+  code, .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+  code {
+    font-size: .87em; background: var(--sunk); color: var(--ink-2);
+    padding: .12em .38em; border-radius: 3px;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px;
+  }
+
+  /* ---------- masthead ---------- */
+  header.top { border-bottom: 1px solid var(--rule); background: var(--surface); }
+  .top-inner { max-width: 1040px; margin: 0 auto; padding: 56px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+  .lede { font-size: 1.14rem; color: var(--ink-2); max-width: 60ch; }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .plate {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-top: 8px;
+  }
+  .plate div { padding: 13px 16px; border-right: 1px solid var(--rule); background: var(--surface); }
+  .plate div:last-child { border-right: 0; }
+  .plate dt {
+    font-family: "IBM Plex Mono", monospace; font-size: .66rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 3px;
+  }
+  .plate dd { margin: 0; font-size: 1.22rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .plate dd small { font-size: .74rem; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+
+  /* ---------- sections ---------- */
+  section { padding-top: 60px; }
+  .sec-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+
+  .thesis {
+    border-left: 3px solid var(--accent); background: var(--accent-soft);
+    padding: 20px 24px; border-radius: 0 6px 6px 0;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .thesis p:first-child { font-family: "IBM Plex Serif", Georgia, serif; font-size: 1.2rem; font-weight: 500; }
+
+  figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .figbox {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 22px 20px; overflow-x: auto; box-shadow: var(--shadow);
+  }
+  .figbox svg { display: block; max-width: 100%; height: auto; min-width: 660px; color: var(--ink-2); }
+  figcaption { font-size: .87rem; color: var(--muted); max-width: 68ch; }
+
+  .dg-box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+  .dg-box-key { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .dg-t { font-family: "IBM Plex Sans", sans-serif; font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+  .dg-s { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; fill: var(--muted); }
+  .dg-l { font-family: "IBM Plex Mono", monospace; font-size: 10px; fill: var(--muted); }
+  .dg-band { font-family: "IBM Plex Mono", monospace; font-size: 10px; letter-spacing: .12em; fill: var(--muted); }
+  .dg-line { stroke: var(--ink-2); stroke-width: 1.4; fill: none; opacity: .55; }
+  .dg-line-key { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+  .dg-rule { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 0; }
+
+  /* ---------- tables ---------- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 560px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th {
+    font-family: "IBM Plex Mono", monospace; font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk);
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.step { font-family: "IBM Plex Mono", monospace; color: var(--accent); font-weight: 500; white-space: nowrap; }
+  td.file code { background: transparent; padding: 0; color: var(--accent); }
+
+  /* ---------- cards ---------- */
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .card h3 { font-size: .97rem; }
+  .card p { font-size: .89rem; color: var(--muted); }
+  .card .k {
+    font-family: "IBM Plex Mono", monospace; font-size: .74rem; color: var(--accent);
+    letter-spacing: .04em;
+  }
+
+  pre {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 18px 20px; overflow-x: auto; margin: 0;
+    font-family: "IBM Plex Mono", monospace; font-size: .82rem; line-height: 1.75; color: var(--ink-2);
+  }
+  pre .c { color: var(--muted); }
+  pre .d { color: var(--accent); }
+
+  .note {
+    border: 1px solid var(--rule); border-left: 3px solid var(--signal);
+    background: var(--surface); border-radius: 0 6px 6px 0; padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .note h3 { font-size: .93rem; color: var(--signal); }
+  .note p { font-size: .89rem; color: var(--ink-2); }
+
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 26px; }
+  ol.steps > li { counter-increment: s; position: relative; padding-left: 52px; display: flex; flex-direction: column; gap: 9px; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: -1px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1.5px solid var(--accent); color: var(--accent);
+    font-family: "IBM Plex Mono", monospace; font-size: .84rem; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps > li > p { font-size: .93rem; color: var(--ink-2); max-width: 64ch; }
+  .hint { font-size: .86rem !important; color: var(--muted) !important; }
+  .opt {
+    font-family: "IBM Plex Mono", monospace; font-size: .62rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 2px 6px; margin-left: 8px; vertical-align: middle; font-weight: 400;
+  }
+  footer { margin-top: 76px; padding-top: 24px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .84rem; }
+
+  @media (max-width: 640px) {
+    .wrap, .top-inner { padding-left: 20px; padding-right: 20px; }
+    .plate { grid-template-columns: repeat(2, 1fr); }
+    .plate div { border-bottom: 1px solid var(--rule); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <p class="eyebrow">Advanced Generative AI · Capstone</p>
+    <h1>InsightForge</h1>
+    <p class="lede">A business intelligence assistant that answers questions about sales data in plain language — built so that <strong>the language model never computes a number.</strong> Every figure is calculated in pandas first, then retrieved. The model only interprets and explains.</p>
+    <dl class="plate">
+      <div><dt>Records</dt><dd>2,500</dd></div>
+      <div><dt>Stat documents</dt><dd>171</dd></div>
+      <div><dt>Tests</dt><dd>20 <small>passing</small></dd></div>
+      <div><dt>Eval accuracy</dt><dd>100% <small>24/24</small></dd></div>
+      <div><dt>Model</dt><dd style="font-size:.95rem">claude-opus-5</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Why it exists</p>
+      <h2>The problem</h2>
+    </div>
+    <div class="stack measure">
+      <p>Organizations accumulate large amounts of data but struggle to turn it into decisions. Small and medium-sized businesses feel this most sharply: commercial BI platforms are expensive, and the people who need the answers are rarely the people who can write the queries.</p>
+      <p>InsightForge closes that gap. Ask <em>"which region is underperforming and why?"</em> in ordinary English and get an answer grounded in real statistics, with the numbers it used shown alongside — plus a dashboard covering the same ground visually.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">The central design decision</p>
+      <h2>Retrieval over calculation</h2>
+    </div>
+    <div class="stack">
+      <div class="thesis measure">
+        <p>Language models are unreliable at arithmetic and reliable at explanation. So the system gives them nothing to calculate.</p>
+        <p style="font-size:.93rem;color:var(--ink-2)">Every statistic is computed by pandas in <code>SalesAnalyzer</code>, rendered into a plain-English "stat document", embedded, and retrieved on demand. The model receives finished numbers as text and is instructed to quote them exactly and cite which ones it used.</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <span class="k">consequence 01</span>
+          <h3>Answers are reproducible</h3>
+          <p>The same question returns the same figures, because those figures were fixed before the model saw them.</p>
+        </div>
+        <div class="card">
+          <span class="k">consequence 02</span>
+          <h3>Evaluation is meaningful</h3>
+          <p>Ground truth comes from the same pandas code that feeds retrieval, so the test set cannot drift away from the data.</p>
+        </div>
+        <div class="card">
+          <span class="k">consequence 03</span>
+          <h3>Hallucinated totals are structurally blocked</h3>
+          <p>Headline statistics are injected into every single request, so the model never has to guess at a number it wasn't given.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Architecture</p>
+      <h2>How a question becomes an answer</h2>
+    </div>
+    <figure>
+      <div class="figbox">
+        <svg viewBox="0 0 940 510" role="img" aria-label="Two-phase architecture. Build time: the CSV passes through the data loader into SalesAnalyzer, which produces 171 stat documents and, separately, seven charts. The stat documents populate a metadata index and a FAISS index. Query time: a question enters the chained prompts, which send a condensed question to the InsightForge retriever; the retriever draws on both indexes and returns fourteen stat documents; the prompts produce an answer with citations, and the turn is stored in conversation memory.">
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor" opacity=".55"></path>
+            </marker>
+            <marker id="ahk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--accent)"></path>
+            </marker>
+          </defs>
+
+          <text x="24" y="22" class="dg-band">BUILD TIME · DETERMINISTIC PANDAS</text>
+          <line x1="24" y1="32" x2="916" y2="32" class="dg-rule"></line>
+
+          <rect x="24"  y="48" width="136" height="56" rx="5" class="dg-box"></rect>
+          <text x="92"  y="72" class="dg-t" text-anchor="middle">sales_data.csv</text>
+          <text x="92"  y="89" class="dg-s" text-anchor="middle">2,500 rows</text>
+
+          <rect x="204" y="48" width="146" height="56" rx="5" class="dg-box"></rect>
+          <text x="277" y="72" class="dg-t" text-anchor="middle">data_loader</text>
+          <text x="277" y="89" class="dg-s" text-anchor="middle">validate · derive</text>
+
+          <rect x="394" y="48" width="176" height="56" rx="5" class="dg-box-key"></rect>
+          <text x="482" y="72" class="dg-t" text-anchor="middle">SalesAnalyzer</text>
+          <text x="482" y="89" class="dg-s" text-anchor="middle">every number starts here</text>
+
+          <rect x="614" y="48" width="160" height="56" rx="5" class="dg-box"></rect>
+          <text x="694" y="72" class="dg-t" text-anchor="middle">171 stat documents</text>
+          <text x="694" y="89" class="dg-s" text-anchor="middle">numbers as prose</text>
+
+          <line x1="160" y1="76" x2="198" y2="76" class="dg-line" marker-end="url(#ah)"></line>
+          <line x1="350" y1="76" x2="388" y2="76" class="dg-line" marker-end="url(#ah)"></line>
+          <line x1="570" y1="76" x2="608" y2="76" class="dg-line-key" marker-end="url(#ahk)"></line>
+
+          <rect x="394" y="146" width="176" height="48" rx="5" class="dg-box"></rect>
+          <text x="482" y="167" class="dg-t" text-anchor="middle">visualizations</text>
+          <text x="482" y="183" class="dg-s" text-anchor="middle">7 charts · 4 families</text>
+          <path d="M 482 104 L 482 140" class="dg-line" marker-end="url(#ah)"></path>
+
+          <rect x="614" y="146" width="160" height="48" rx="5" class="dg-box"></rect>
+          <text x="694" y="167" class="dg-t" text-anchor="middle">Dashboard tab</text>
+          <text x="694" y="183" class="dg-s" text-anchor="middle">+ table views</text>
+          <line x1="570" y1="170" x2="608" y2="170" class="dg-line" marker-end="url(#ah)"></line>
+
+          <path d="M 694 104 L 694 118 L 560 118 L 560 236" class="dg-line" marker-end="url(#ah)"></path>
+          <path d="M 694 104 L 694 118 L 830 118 L 830 236" class="dg-line" marker-end="url(#ah)"></path>
+
+          <rect x="490" y="242" width="140" height="46" rx="5" class="dg-box"></rect>
+          <text x="560" y="262" class="dg-t" text-anchor="middle">metadata index</text>
+          <text x="560" y="277" class="dg-s" text-anchor="middle">exact match</text>
+
+          <rect x="760" y="242" width="140" height="46" rx="5" class="dg-box"></rect>
+          <text x="830" y="262" class="dg-t" text-anchor="middle">FAISS index</text>
+          <text x="830" y="277" class="dg-s" text-anchor="middle">MiniLM local</text>
+
+          <text x="24" y="322" class="dg-band">QUERY TIME</text>
+          <line x1="24" y1="332" x2="916" y2="332" class="dg-rule"></line>
+
+          <rect x="490" y="348" width="410" height="56" rx="5" class="dg-box-key"></rect>
+          <text x="695" y="371" class="dg-t" text-anchor="middle">InsightForgeRetriever</text>
+          <text x="695" y="388" class="dg-s" text-anchor="middle">overview + keyword + semantic</text>
+          <path d="M 560 288 L 560 342" class="dg-line" marker-end="url(#ah)"></path>
+          <path d="M 830 288 L 830 342" class="dg-line" marker-end="url(#ah)"></path>
+
+          <rect x="150" y="348" width="270" height="56" rx="5" class="dg-box"></rect>
+          <text x="285" y="371" class="dg-t" text-anchor="middle">chained prompts</text>
+          <text x="285" y="388" class="dg-s" text-anchor="middle">condense → answer → recommend</text>
+
+          <path d="M 420 362 L 484 362" class="dg-line" marker-end="url(#ah)"></path>
+          <text x="452" y="355" class="dg-l" text-anchor="middle">condensed question</text>
+          <path d="M 484 390 L 420 390" class="dg-line-key" marker-end="url(#ahk)"></path>
+          <text x="452" y="406" class="dg-l" text-anchor="middle">14 stat documents</text>
+
+          <rect x="24" y="348" width="106" height="56" rx="5" class="dg-box"></rect>
+          <text x="77" y="378" class="dg-t" text-anchor="middle">question</text>
+          <line x1="130" y1="376" x2="144" y2="376" class="dg-line" marker-end="url(#ah)"></line>
+
+          <rect x="150" y="440" width="270" height="48" rx="5" class="dg-box"></rect>
+          <text x="285" y="461" class="dg-t" text-anchor="middle">answer + citations</text>
+          <text x="285" y="477" class="dg-s" text-anchor="middle">quotes [1] [3] from context</text>
+          <path d="M 285 404 L 285 434" class="dg-line" marker-end="url(#ah)"></path>
+
+          <rect x="490" y="440" width="180" height="48" rx="5" class="dg-box"></rect>
+          <text x="580" y="461" class="dg-t" text-anchor="middle">ConversationMemory</text>
+          <text x="580" y="477" class="dg-s" text-anchor="middle">rolling 6 turns</text>
+          <path d="M 420 464 L 484 464" class="dg-line" marker-end="url(#ah)"></path>
+          <path d="M 670 464 L 700 464 L 700 424 L 285 424 L 285 410" class="dg-line" marker-end="url(#ah)"></path>
+          <text x="700" y="418" class="dg-l" text-anchor="middle">resolves follow-ups</text>
+        </svg>
+      </div>
+      <figcaption>Two phases. Everything above the second rule runs once at startup and is pure pandas — no model involved. Everything below runs per question. The teal path traces where finished numbers travel: out of <code>SalesAnalyzer</code>, into the documents, and back into the prompt as retrieved text the model may quote but not recompute.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">The distinctive part</p>
+      <h2>A retriever that fetches statistics, not paragraphs</h2>
+    </div>
+    <div class="stack">
+      <p class="measure">Standard RAG embeds text and searches by similarity. That alone is unreliable for numeric questions — "total sales in 2023" and "total sales in 2024" are nearly identical vectors. So retrieval runs three passes and merges them.</p>
+      <figure>
+        <div class="figbox">
+          <svg viewBox="0 0 900 268" role="img" aria-label="The retriever runs three passes in parallel on each question: overview injection always contributes two documents, a keyword pass matches named entities exactly by metadata, and a semantic pass returns the top six by vector similarity. All three merge and de-duplicate into a context block capped at fourteen documents.">
+            <defs>
+              <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor" opacity=".55"></path>
+              </marker>
+            </defs>
+
+            <rect x="16" y="102" width="136" height="60" rx="5" class="dg-box"></rect>
+            <text x="84" y="128" class="dg-t" text-anchor="middle">question</text>
+            <text x="84" y="145" class="dg-s" text-anchor="middle">natural language</text>
+
+            <rect x="256" y="18" width="286" height="56" rx="5" class="dg-box-key"></rect>
+            <text x="399" y="41" class="dg-t" text-anchor="middle">1 · overview injection</text>
+            <text x="399" y="58" class="dg-s" text-anchor="middle">always the same 2 documents</text>
+
+            <rect x="256" y="104" width="286" height="56" rx="5" class="dg-box"></rect>
+            <text x="399" y="127" class="dg-t" text-anchor="middle">2 · keyword pass</text>
+            <text x="399" y="144" class="dg-s" text-anchor="middle">products · regions · 2023-Q2 · age bands</text>
+
+            <rect x="256" y="190" width="286" height="56" rx="5" class="dg-box"></rect>
+            <text x="399" y="213" class="dg-t" text-anchor="middle">3 · semantic pass</text>
+            <text x="399" y="230" class="dg-s" text-anchor="middle">FAISS · top 6 by similarity</text>
+
+            <path d="M 152 122 L 200 122 L 200 46 L 250 46" class="dg-line" marker-end="url(#ah2)"></path>
+            <path d="M 152 132 L 250 132" class="dg-line" marker-end="url(#ah2)"></path>
+            <path d="M 152 142 L 200 142 L 200 218 L 250 218" class="dg-line" marker-end="url(#ah2)"></path>
+
+            <path d="M 542 46 L 592 46 L 592 118 L 638 118" class="dg-line" marker-end="url(#ah2)"></path>
+            <path d="M 542 132 L 638 132" class="dg-line" marker-end="url(#ah2)"></path>
+            <path d="M 542 218 L 592 218 L 592 146 L 638 146" class="dg-line" marker-end="url(#ah2)"></path>
+
+            <rect x="644" y="102" width="112" height="60" rx="5" class="dg-box"></rect>
+            <text x="700" y="128" class="dg-t" text-anchor="middle">merge</text>
+            <text x="700" y="145" class="dg-s" text-anchor="middle">de-duplicate</text>
+
+            <rect x="796" y="102" width="88" height="60" rx="5" class="dg-box-key"></rect>
+            <text x="840" y="128" class="dg-t" text-anchor="middle">context</text>
+            <text x="840" y="145" class="dg-s" text-anchor="middle">max 14</text>
+            <line x1="756" y1="132" x2="790" y2="132" class="dg-line" marker-end="url(#ah2)"></line>
+          </svg>
+        </div>
+        <figcaption>Pass 1 is why a total can't be invented — the headline figures are present whether or not the question asked for them. Pass 2 is exact, not fuzzy: it parses entity names and date expressions out of the question and looks documents up by key. Pass 3 catches phrasing the parser misses, such as <em>"which widget is struggling in the south?"</em>, where no product is named at all.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Verification</p>
+      <h2>Requirement → implementation</h2>
+    </div>
+    <div class="stack">
+      <p class="measure">The brief specifies seven numbered steps and no submission rubric, so each one maps to exactly one module.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Step</th><th>Requirement</th><th>Implemented in</th></tr></thead>
+          <tbody>
+            <tr><td class="step">1</td><td>Data preparation — analyse pre-prepared data</td><td class="file"><code>data_loader.py</code></td></tr>
+            <tr><td class="step">2</td><td>Knowledge base creation</td><td class="file"><code>knowledge_base.py</code></td></tr>
+            <tr><td class="step">3a</td><td>Advanced data summary — time, product, region, demographics, median &amp; std dev</td><td class="file"><code>analyzer.py</code></td></tr>
+            <tr><td class="step">3b</td><td>RAG integration — pandas, custom retriever, prompt engineering</td><td class="file"><code>retriever.py</code> · <code>prompts.py</code></td></tr>
+            <tr><td class="step">4</td><td>Chain prompts</td><td class="file"><code>prompts.py</code></td></tr>
+            <tr><td class="step">5</td><td>RAG system setup</td><td class="file"><code>rag_chain.py</code></td></tr>
+            <tr><td class="step">6</td><td>Memory integration</td><td class="file"><code>rag_chain.py</code></td></tr>
+            <tr><td class="step">7a</td><td>Model evaluation — QAEvalChain</td><td class="file"><code>evaluation.py</code></td></tr>
+            <tr><td class="step">7b</td><td>Data visualization — 4 chart families</td><td class="file"><code>visualizations.py</code></td></tr>
+            <tr><td class="step">7c</td><td>Streamlit UI</td><td class="file"><code>app.py</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Tech stack</p>
+      <h2>What it's built from</h2>
+    </div>
+    <div class="stack">
+      <p class="measure">The brief names only four technologies — LangChain, pandas, QAEvalChain and Streamlit. The model and the vector store were free choices, and both are swappable from <code>config.py</code> without touching application code.</p>
+      <div class="grid2">
+        <div class="card"><span class="k">required by brief</span><h3>LangChain</h3><p>Prompt templates, the retriever base class, and the evaluation chain.</p></div>
+        <div class="card"><span class="k">required by brief</span><h3>pandas</h3><p>All analysis. The single source of numeric truth in the system.</p></div>
+        <div class="card"><span class="k">required by brief</span><h3>QAEvalChain</h3><p>Grades the assistant's answers against pandas-derived ground truth.</p></div>
+        <div class="card"><span class="k">required by brief</span><h3>Streamlit</h3><p>Chat, dashboard, evaluation and data tabs.</p></div>
+          <div class="card"><span class="k">chosen · swappable</span><h3>Claude Opus 5</h3><p>Reached through <code>langchain-anthropic</code>. Set <code>INSIGHTFORGE_MODEL</code> to retarget it.</p></div>
+        <div class="card"><span class="k">chosen · swappable</span><h3>FAISS + MiniLM</h3><p>Embeddings run locally, so no second API key is needed — and the system degrades to keyword-only rather than failing if the model can't load.</p></div>
+        <div class="card"><span class="k">supporting</span><h3>matplotlib</h3><p>Seven charts across the four required families.</p></div>
+        <div class="card"><span class="k">supporting</span><h3>uv · Python 3.12 · pytest</h3><p>Isolated environment; 20 tests pin the analysis layer.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Layout</p>
+      <h2>Where everything lives</h2>
+    </div>
+<pre><span class="c"># entry points</span>
+app.py                      <span class="c">Streamlit UI — Chat | Dashboard | Evaluation | Data</span>
+scripts/run_part1.py        <span class="c">writes reports/part1_analysis.md + figures</span>
+scripts/run_eval.py         <span class="c">writes reports/evaluation.md</span>
+
+<span class="c"># the package</span>
+src/insightforge/
+  <span class="d">config.py</span>                 <span class="c">paths, model ids, credential detection</span>
+  <span class="d">data_loader.py</span>            <span class="c">schema validation + derived columns</span>
+  <span class="d">analyzer.py</span>               <span class="c">all pandas analysis · single source of numeric truth</span>
+  <span class="d">knowledge_base.py</span>         <span class="c">stat documents → FAISS</span>
+  <span class="d">retriever.py</span>              <span class="c">the custom hybrid retriever</span>
+  <span class="d">prompts.py</span>                <span class="c">three chained prompts + the eval rubric</span>
+  <span class="d">rag_chain.py</span>              <span class="c">assistant, memory, pipeline</span>
+  <span class="d">visualizations.py</span>         <span class="c">the four required chart families</span>
+  <span class="d">evaluation.py</span>             <span class="c">QAEvalChain + deterministic numeric check</span>
+
+<span class="c"># everything else</span>
+data/sales_data.csv         <span class="c">the dataset</span>
+tests/                      <span class="c">20 tests pinning the analysis layer</span>
+reports/                    <span class="c">generated analysis, evaluation, figures</span>
+.env                        <span class="c">API key — gitignored, never committed</span></pre>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Running it</p>
+      <h2>Install and run locally</h2>
+    </div>
+    <div class="stack">
+      <p class="measure">Nothing needs to be installed beforehand — not even Python. <code>uv</code> downloads its own interpreter, so your system Python is never touched. Budget about ten minutes and 2&nbsp;GB of disk.</p>
+
+      <ol class="steps">
+        <li>
+          <h3>Install uv</h3>
+          <p>One command, no admin rights required.</p>
+<pre><span class="c"># macOS / Linux</span>
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+<span class="c"># Windows PowerShell</span>
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"</pre>
+          <p class="hint">Then either restart your terminal or run <code>source $HOME/.local/bin/env</code> so <code>uv</code> is on your PATH. Check it worked with <code>uv --version</code>.</p>
+        </li>
+
+        <li>
+          <h3>Open the project folder</h3>
+<pre>cd path/to/Capstone_Project1</pre>
+          <p class="hint">Every command below is run from here.</p>
+        </li>
+
+        <li>
+          <h3>Create the environment and install everything</h3>
+<pre>uv venv --python 3.12
+uv pip install -e ".[dev]"</pre>
+          <p class="hint">This is the slow step — it pulls pandas, matplotlib, LangChain, Streamlit and PyTorch. It only happens once.</p>
+        </li>
+
+        <li>
+          <h3>Add your API key <span class="opt">optional</span></h3>
+          <p>Needed only for the Chat and Evaluation tabs. Get a key from <strong>console.anthropic.com → Settings → API Keys</strong>, and note that you must also purchase credits under <strong>Plans &amp; Billing</strong> — a Claude.ai subscription does not include API access.</p>
+<pre>cp .env.example .env
+<span class="c"># open .env and set:</span>
+ANTHROPIC_API_KEY=sk-ant-...</pre>
+          <p class="hint"><code>.env</code> is gitignored, so the key is never committed. Skip this step entirely and the Dashboard, Data tab and all 20 tests still work.</p>
+        </li>
+
+        <li>
+          <h3>Start the app</h3>
+<pre>.venv/bin/streamlit run app.py</pre>
+          <p class="hint">Your browser opens at <code>localhost:8501</code>. Press <code>Ctrl+C</code> in the terminal to stop it.</p>
+        </li>
+
+        <li>
+          <h3>Optionally, regenerate everything <span class="opt">optional</span></h3>
+<pre><span class="c"># 20 tests — no API key needed</span>
+.venv/bin/python -m pytest
+
+<span class="c"># the Part 1 analysis report + all 7 charts</span>
+.venv/bin/python scripts/run_part1.py
+
+<span class="c"># the evaluation report — needs a funded API key</span>
+.venv/bin/python scripts/run_eval.py --negative-control</pre>
+        </li>
+      </ol>
+
+      <h3 style="margin-top:14px">If something goes wrong</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>What you see</th><th>What it means</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>uv: command not found</code></td>
+              <td>The installer finished but your shell hasn't picked it up. Run <code>source $HOME/.local/bin/env</code>, or open a new terminal.</td>
+            </tr>
+            <tr>
+              <td><code>permission denied: ./.venv/bin/activate</code></td>
+              <td>Nothing is broken. <code>activate</code> must be <em>sourced</em>, not executed: <code>source .venv/bin/activate</code>. You can also skip activation entirely and call <code>.venv/bin/python</code> directly, as every command here does.</td>
+            </tr>
+            <tr>
+              <td><code>Your credit balance is too low</code></td>
+              <td>Your key is valid but the account has no funds. Creating a key and paying for usage are separate steps — add credits under Plans &amp; Billing.</td>
+            </tr>
+            <tr>
+              <td>First launch hangs for a minute</td>
+              <td>It's downloading the local embedding model (~90&nbsp;MB), once only. To skip it, turn off <strong>Semantic retrieval</strong> in the sidebar, or pass <code>--no-embeddings</code> to the scripts.</td>
+            </tr>
+            <tr>
+              <td><code>Port 8501 is already in use</code></td>
+              <td>Another Streamlit instance is running. Use a different port: <code>.venv/bin/streamlit run app.py --server.port 8502</code></td>
+            </tr>
+            <tr>
+              <td>Chat tab says no API key</td>
+              <td><code>.env</code> is missing or the variable is misspelled. It must read <code>ANTHROPIC_API_KEY=</code> exactly, with no quotes or spaces around the <code>=</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Honest notes</p>
+      <h2>Two things about this dataset</h2>
+    </div>
+    <div class="stack">
+      <div class="note">
+        <h3>The last month is only four days long</h3>
+        <p>The extract ends 2028-11-04. Left in a trend line, that stub plots as an ~85% sales collapse and wins "worst month" outright — an artifact of the extract window, not a business event. <code>drop_partial_periods()</code> excludes under-covered buckets from every cross-period comparison, and the trend chart states how many it dropped.</p>
+      </div>
+      <div class="note">
+        <h3>The age bands aren't the same width</h3>
+        <p>The 55+ band spans fifteen years where the others span ten, which is the structural reason it leads on total revenue. Compare mean sale across bands, not totals.</p>
+      </div>
+      <p class="measure" style="color:var(--muted);font-size:.91rem">The data is synthetic and its dates run into 2028, so the prompts instruct the model to describe it in the past tense and never present any period as a forecast.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <p class="eyebrow">Evaluation</p>
+      <h2>Why 24/24 is believable</h2>
+    </div>
+    <div class="stack">
+      <p class="measure">A perfect score is as likely to mean a broken grader as a good system, so the harness is tested against deliberately wrong answers. Each response is scored twice: once by QAEvalChain, and once by a deterministic check that every ground-truth figure appears at the stated precision.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Submitted answer</th><th>QAEvalChain</th><th>Numeric check</th></tr></thead>
+          <tbody>
+            <tr><td>Total sales were $2,900,000.00 <em>(truth: $1,383,220)</em></td><td>INCORRECT</td><td>fails</td></tr>
+            <tr><td><strong>Widget D</strong> sold the most, with $375,235.00 <em>(truth: Widget A)</em></td><td>INCORRECT</td><td><strong>passes</strong></td></tr>
+            <tr><td>The median sale value is $552.50 <em>(correct)</em></td><td>CORRECT</td><td>passes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="measure">The middle row is why both checks exist. It quotes a genuinely correct figure attached to the wrong product — the deterministic check waves it through and only the model grader catches it. The two fail in different directions, which is what makes their agreement worth something. Reproduce it with <code>--negative-control</code>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>InsightForge — capstone implementation of <em>Enabling AI-Powered Business Intelligence for Organizations</em>. Figures on this page reflect the verified run of 2026-08-25.</p>
+  </footer>
+</div>

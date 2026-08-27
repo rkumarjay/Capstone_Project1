@@ -1,0 +1,107 @@
+question,expected,predicted,qa_eval_grade,numeric_match,grader_note
+What were total sales across the whole dataset?,"Total sales were $1,383,220.00.","**$1,383,220.00** in total sales [1].
+
+That covered 2,500 daily sales records spanning 2022-01-01 to 2028-11-04, across 4 products and 4 regions, with a mean sale of $553.29 and a median of $552.50 [1].",CORRECT,True,"GRADE: CORRECT The student states the same total sales figure of $1,383,220.00 as the true answer, with additional context that doesn't contradict it."
+What is the median sale value?,The median sale value is $552.50.,"The median sale value was **$552.50** across the dataset's 2,500 daily sales records [1].
+
+For context, that sits essentially on top of the mean sale of $553.29, which indicates a nearly symmetric sales distribution with no strong skew from outliers — consistent with the range of $100.00 to $999.00 and a standard deviation of $260.10 [1].",CORRECT,True,"GRADE: CORRECT The student reports the median as $552.50, matching the true answer exactly, with the added commentary not conflicting with the key figure."
+What is the standard deviation of sales?,The standard deviation of sales is $260.10.,"**$260.10.** That was the standard deviation of individual sale amounts across all 2,500 records in the dataset [1].
+
+For context, the mean sale was $553.29 and the median $552.50, with values ranging from $100.00 to $999.00 [1] — so the spread was wide relative to the average, with a typical sale deviating from the mean by roughly half its value.
+
+Year by year, the dispersion stayed remarkably stable, ranging from $250.38 in 2023 [8] to $268.77 in 2022 [4], with 2024 at $264.04 [7], 2026 at $258.47 [3], 2027 at $259.79 [5], and 2028 at $262.22 [6].",CORRECT,True,"GRADE: CORRECT The student states the same standard deviation of $260.10, matching the true answer, with additional context that does not contradict it."
+What is the mean sale value?,The mean sale value is $553.29.,"**$553.29** was the mean sale value across the dataset [1].
+
+For context, the median was $552.50 with a standard deviation of $260.10, spanning a range from $100.00 to $999.00 — the near-identical mean and median indicate a roughly symmetric sale-value distribution [1].",CORRECT,True,"GRADE: CORRECT The student reports the same mean sale value of $553.29 as the true answer, with additional context that does not contradict it."
+How many sales records are in the dataset?,There are 2500 records.,"**2,500 sales records** [1].
+
+They were daily sales records spanning 2022-01-01 to 2028-11-04, covering 4 products and 4 regions, with total sales of $1,383,220.00 [1].",CORRECT,True,"GRADE: CORRECT The student states 2,500 sales records, matching the true answer's key figure, with the extra details being permissible added commentary."
+What date range does the data cover?,The data covers 2022-01-01 to 2028-11-04.,"The dataset covered **2022-01-01 through 2028-11-04** [1].
+
+Within that range it held 2,500 daily sales records spanning 4 products and 4 regions, totaling $1,383,220.00 in sales [1].",CORRECT,True,"GRADE: CORRECT The student states the same date range (2022-01-01 to 2028-11-04) as the true answer, with added commentary that doesn't contradict it."
+Which product sold the most overall?,"Widget A sold the most, with $375,235.00 in total sales.","**Widget A** was the top seller, with **$375,235.00** in total sales — 27.1% of all revenue across 656 orders [2][3].
+
+For context, that put it ahead of Widget B ($346,062.00, 25.0%) [4], Widget C ($335,069.00, 24.2%) [5], and Widget D ($326,854.00, 23.6%) [6]. The spread was fairly narrow: Widget A led Widget D by about $48,000, or 3.5 percentage points of revenue share. Widget A also posted the highest mean sale of the four at $572.00 [3].",CORRECT,True,"GRADE: CORRECT The student identifies Widget A as the top seller with $375,235.00 in total sales, matching the true answer's key figure and conclusion, with the extra context being permissible added commentary."
+Which product sold the least overall?,"Widget D sold the least, with $326,854.00 in total sales.","**Widget D** sold the least overall, with **$326,854.00** in total sales — 23.6% of all revenue across 612 orders [2][7].
+
+For context, that puts it about $48,381 behind the top seller, Widget A ($375,235.00, 27.1% of revenue, 656 orders) [4]. Widget D also had the lowest mean sale of the four products at $534.08 (median $536.00) [7], compared with $572.00 for Widget A [4], $565.46 for Widget B [5], and $540.43 for Widget C [6].
+
+Worth noting: the spread across products was narrow — all four fell between 23.6% and 27.1% of revenue [4][5][6][7] — so Widget D trailed by a modest margin rather than lagging badly. Interestingly, its mean customer satisfaction of 3.07 was the highest among the products, tied with Widget D's own reading and above Widget A's 3.03 [4][7].",CORRECT,True,"GRADE: CORRECT The student identifies Widget D with $326,854.00 in total sales, matching the true answer's key figure and conclusion despite extra (and slightly muddled) commentary."
+Which region generated the most revenue?,"The West region generated the most, with $361,383.00.","**West — $361,383.00**, or 26.1% of total revenue [2][3].
+
+Supporting detail:
+- West logged 644 orders at a mean sale of $561.15 (median $571.00) [3].
+- The spread between regions was narrow: North $353,025.00 (25.5%) [4], South $348,516.00 (25.2%) [5], and East $320,296.00 (23.2%), the lowest [2][6]. West led East by roughly 2.9 percentage points of revenue share.
+- Notably, West had the highest revenue but the lowest mean customer satisfaction of the four regions (2.96 vs. East's 3.07) [3][6], so its lead came from order volume and higher average ticket size rather than customer sentiment.",CORRECT,True,"GRADE: CORRECT The student identifies the same region (West) with the same revenue figure ($361,383.00), matching the true answer despite added commentary."
+Which region generated the least revenue?,"The East region generated the least, with $320,296.00.","**East, at $320,296.00** — the lowest of the four regions [2][3].
+
+That represented 23.2% of total revenue across 589 orders, with a mean sale of $543.80 and median of $544.00 [3]. For comparison, the top region, West, brought in $361,383.00 (26.1% of revenue) across 644 orders [2][4] — a gap of roughly three percentage points of revenue share, driven partly by East's lower order count and its slightly below-average mean sale ($543.80 vs. the overall mean of $553.29) [1][3].
+
+Notably, East's mean customer satisfaction of 3.07 was the highest of the four regions, above West's 2.96 [3][4], so low revenue did not coincide with weak satisfaction here.",CORRECT,True,"GRADE: CORRECT The student identifies the same region (East) and the same figure ($320,296.00) as the lowest-revenue region, with the added commentary not contradicting the true answer."
+What were total sales in 2023?,"Total sales in 2023 were $202,259.00.","**$202,259.00** in total sales for 2023, spread across 365 orders — a **+0.8%** change versus the prior year [3].
+
+Supporting detail from the same period: mean sale $554.13, median $570.00, standard deviation $250.38, and mean customer satisfaction 3.00 [3]. For context, 2023 accounted for roughly a seventh of the dataset's $1,383,220.00 total, which spanned 2022-01-01 through 2028-11-04 [1].",CORRECT,True,"GRADE: CORRECT The student states the same key figure of $202,259.00 for total 2023 sales, matching the true answer, with additional commentary that doesn't contradict the conclusion."
+How many orders were there in 2023?,There were 365 orders in 2023.,"**365 orders** in 2023, totaling $202,259.00 in sales — a +0.8% change versus the previous year [3].",CORRECT,True,"GRADE: CORRECT The student states 365 orders in 2023, matching the true answer's key figure, with the extra sales details being permissible added commentary."
+What were total sales in 2023-Q1?,"Total sales in 2023-Q1 were $46,086.00.","**$46,086.00** in total sales for 2023-Q1, spread across 90 orders [3].
+
+For context, the mean sale that quarter was $512.07 (median $547.50, standard deviation $232.04), running below the full-year 2023 mean of $554.13 [3][4]. Mean satisfaction was 3.04 [3].",CORRECT,True,"GRADE: CORRECT The student states the same total sales figure of $46,086.00 for 2023-Q1, with additional context that does not contradict the true answer."
+What were total sales for Widget A?,"Widget A had total sales of $375,235.00.","**$375,235.00** — that was Widget A's total sales, representing 27.1% of all revenue across 656 orders [3]. It was also the best-selling product in the dataset [2], with a mean sale of $572.00 and a median of $582.00 [3].",CORRECT,True,"GRADE: CORRECT The student states the same total sales figure of $375,235.00 as the true answer, with the extra details being permissible added commentary."
+What is the average sale value for Widget A?,The mean sale value for Widget A is $572.00.,"**$572.00** was the mean sale value for Widget A [3].
+
+For context, Widget A's median sale was $582.00, with a standard deviation of $257.58 and individual sales ranging from $102.00 to $999.00 across 656 orders [3]. That mean sat above the overall dataset average of $553.29 [1], and was the highest of the four products — ahead of Widget B ($565.46) [9], Widget C ($540.43) [10], and Widget D ($534.08) [11].",CORRECT,True,"GRADE: CORRECT The student states the same key figure ($572.00) as the mean sale value for Widget A, matching the true answer, with additional context that does not contradict it."
+What were total sales in the West region?,"The West region had total sales of $361,383.00.","**$361,383.00** in total sales for the West region [3].
+
+That was 26.1% of all revenue across 644 orders, making West the highest-revenue region in the dataset [2][3]. Average order value there was $561.15 (median $571.00), slightly above the overall mean sale of $553.29 [1][3].",CORRECT,True,"GRADE: CORRECT The student states the same figure ($361,383.00) for West region total sales, matching the true answer, with the added commentary not contradicting the conclusion."
+How did Widget A perform in the West region?,"Widget A in the West region had total sales of $95,375.00 across 157 orders.","**Widget A in the West generated $95,375.00 in total sales across 157 orders, with a mean sale of $607.48 and a median of $639.00; mean customer satisfaction was 2.94** [5].
+
+Interpretation in context:
+
+- **Above-average deal size.** That $607.48 mean sale ran higher than Widget A's overall mean of $572.00 [3] and higher than the West region's overall mean of $561.15 [4]. Its median of $639.00 was likewise above the West's median of $571.00 [4], so the strength wasn't just a few large outliers.
+- **Volume, not price, capped the total.** Among the West product lines shown in the context, Widget A's $95,375.00 trailed Widget C's $97,332.00 (177 orders, mean $549.90) despite Widget A's substantially higher mean sale, and led Widget B's $86,509.00 (155 orders, mean $558.12) [5][6][7].
+- **Satisfaction lagged.** At 2.94, Widget A West sat below Widget A's overall mean satisfaction of 3.03 [3] and below the dataset-wide mean of 3.03 [1], and it was the weakest of the three West entries available, tied with Widget B at 2.94 versus Widget C's 2.99 [5][6][7].
+- **Regional contrast.** Widget A did better per order in the West than in the East, where it recorded $89,292.00 over 168 orders at a mean of $531.50 and median $501.00 [10] — more orders but a materially lower average sale.
+
+Caveat: the context contains no Widget D figure for the West, so I can't give Widget A's rank across all four West products or its share of West revenue. That would require the Widget D–West product-by-region detail, or a West-region product share breakdown.",CORRECT,True,"GRADE: CORRECT The student states the same key figures ($95,375.00 total sales across 157 orders) and the same conclusion, with additional commentary that does not contradict the true answer."
+What is the average customer age?,The mean customer age is 43.3.,"**43.3 years** was the mean customer age, with a median of **43** [1].
+
+The distribution was fairly evenly spread across age bands, though the 55+ group was the largest by both revenue and volume — $392,488.00 (28.4% of revenue) across 707 orders, with a mean age of 62.0 [7] — which pulls against the younger bands like 18-24 (mean age 21.1) [3] to land the overall average near the middle of the range.",CORRECT,True,"GRADE: CORRECT The student states the mean customer age as 43.3, matching the true answer, with the extra detail being harmless commentary."
+What is the average customer satisfaction score?,Mean customer satisfaction is 3.03 out of 5.,"**3.03 out of 5** was the mean customer satisfaction across the 2,500 records, with a median of 3.05 and a standard deviation of 1.16 [1].
+
+That put typical sentiment right at the midpoint of the 1–5 scale, and the wide spread (±1.16) indicates opinions were dispersed rather than clustered around the average — consistent with the roughly even split across satisfaction bands: 980 orders High (>3.5), 610 Medium (2.5–3.5), and 910 Low (<2.5) [8][9][10].
+
+By age group, mean satisfaction varied only slightly, from 2.95 in the 35–44 group [5] to 3.10 in the 55+ group [7].",CORRECT,True,"GRADE: CORRECT The student states the same key figure (mean satisfaction of 3.03 out of 5) and the same conclusion, with additional commentary that does not contradict the true answer."
+Which customer segment generates the most revenue?,The 55+ Female segment generates the most revenue.,"**55+ Female — $199,003.00 in total sales.** It was the highest-revenue customer segment in the dataset [2], [9].
+
+Supporting detail:
+- **353 orders**, mean sale $563.75, median $570.00, standard deviation $256.93, mean satisfaction 3.05 [9].
+- The next-closest segment shown was 55+ Male at $193,485.00 across 354 orders — nearly identical order volume, but a lower mean sale of $546.57, which accounts for the roughly $5.5K revenue gap [8].
+- More broadly, the 55+ age group as a whole was the largest contributor at $392,488.00, or 28.4% of revenue across 707 orders [7], so both top segments came from that band.",CORRECT,True,"GRADE: CORRECT The student identifies the 55+ Female segment as the highest-revenue segment, matching the true answer's key figure and conclusion."
+How much revenue came from female customers?,"Female customers accounted for $702,051.00.","**$702,051.00** — that was total revenue from female customers, or 50.8% of all revenue, spread across 1,256 orders [3].
+
+For context, that placed female customers slightly ahead of male customers, who accounted for $681,169.00 (49.2%) across 1,244 orders [4] — a near-even split of the $1,383,220.00 total [1]. Female orders also carried a marginally higher mean sale of $558.96 versus $547.56 for male orders [3][4].",CORRECT,True,"GRADE: CORRECT The student states the same key figure ($702,051.00) for female customer revenue, with additional context that doesn't contradict the true answer."
+Which age group spends the most in total?,"The 55+ age group spends the most, at $392,488.00.","**The 55+ age group spent the most: $392,488.00, or 28.4% of total revenue** [7].
+
+Context for that lead:
+
+- It came from 707 orders — the largest order count of any age band — at a mean sale of $555.15, essentially in line with the overall dataset mean of $553.29 [7][1]. So the group's top ranking was driven by volume, not by unusually large individual purchases.
+- Next closest were 35-44 at $281,250.00 (20.3%, 521 orders) and 25-34 at $269,684.00 (19.5%, 487 orders) [5][4], leaving 55+ ahead of the runner-up by roughly $111,000.
+- The 55+ band also recorded the highest mean satisfaction among age groups shown, 3.10 versus the overall 3.03 [7][1], and the highest-revenue customer segment overall was 55+ Female [2].
+
+The smallest contributor was 18-24 at $188,911.00 (13.7%, 331 orders), despite having the highest mean sale of any group at $570.73 [3].",CORRECT,True,"GRADE: CORRECT The student states the same age group (55+) and the same total ($392,488.00), matching the true answer's key figure and conclusion, with only extra commentary added."
+Which product has the highest average customer satisfaction?,Widget D has the highest mean satisfaction at 3.07.,"**Widget D**, with a mean customer satisfaction of **3.07** out of 5 [14].
+
+How the four products ranked on mean satisfaction:
+
+| Product | Mean satisfaction | Total sales |
+|---|---|---|
+| Widget D | 3.07 [14] | $326,854.00 [14] |
+| Widget A | 3.03 [11] | $375,235.00 [11] |
+| Widget C | 3.01 [13] | $335,069.00 [13] |
+| Widget B | 2.99 [12] | $346,062.00 [12] |
+
+Interpretation: the spread was very narrow — just 0.08 points separated the top and bottom products, all clustered around the dataset-wide mean of 3.03 [1]. Notably, satisfaction ran inversely to revenue here: Widget D had the highest satisfaction but was the lowest-selling product [2], while Widget A led on total sales [2] with the second-highest satisfaction. Given how small these gaps were, satisfaction was effectively flat across the product line in this extract.",CORRECT,True,"GRADE: CORRECT The student identifies Widget D with a mean satisfaction of 3.07, matching the true answer's key figure and conclusion, with the extra ranking detail being harmless commentary."
+What was the single largest individual sale?,The largest individual sale was $999.00.,"**$999.00** — that was the maximum individual sale value in the dataset [1].
+
+For context, this sits well above the mean sale of $553.29 and median of $552.50, at the top of a range that started at a $100.00 minimum [1].
+
+Note: the context gives the maximum sale amount but not the date, product, region, or customer associated with it. If you need those details, a record-level lookup of the max-sale row would be required.",CORRECT,True,"GRADE: CORRECT The student states the same key figure ($999.00) as the largest individual sale, matching the true answer, with only extra contextual commentary added."

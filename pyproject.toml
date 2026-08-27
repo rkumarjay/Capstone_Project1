@@ -1,0 +1,34 @@
+[project]
+name = "insightforge"
+version = "1.0.0"
+description = "InsightForge - an AI-powered Business Intelligence Assistant (LangChain + RAG + Claude)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "python-dotenv>=1.0",
+    "langchain>=0.3.0",
+    "langchain-classic>=1.0; python_version>='3.10'",
+    "langchain-core>=0.3.0",
+    "langchain-community>=0.3.0",
+    "langchain-anthropic>=0.3.0",
+    "langchain-huggingface>=0.1.2",
+    "sentence-transformers>=3.0",
+    "faiss-cpu>=1.8",
+    "streamlit>=1.36",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/insightforge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
