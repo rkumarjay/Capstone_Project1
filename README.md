@@ -59,7 +59,7 @@ cp .env.example .env                 # then set ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 **Without an API key** the Dashboard and Data tabs still work in full, as do all
-20 tests — only Chat and Evaluation need one.
+23 tests — only Chat and Evaluation need one.
 
 > **A Claude.ai subscription does not include API access.** Create a key at
 > console.anthropic.com → Settings → API Keys, *and* purchase credits under
@@ -81,7 +81,7 @@ cp .env.example .env                 # then set ANTHROPIC_API_KEY=sk-ant-...
 ```bash
 .venv/bin/python scripts/run_part1.py          # → reports/part1_analysis.md + figures
 .venv/bin/python scripts/run_eval.py           # → reports/evaluation.md (needs a key)
-.venv/bin/python -m pytest                     # 20 tests, no key needed
+.venv/bin/python -m pytest                     # 23 tests, no key needed
 ```
 
 Add `--no-embeddings` to either script to skip the sentence-transformers
@@ -197,7 +197,7 @@ src/insightforge/
   evaluation.py             QAEvalChain + deterministic numeric check
 scripts/run_part1.py        writes reports/part1_analysis.md
 scripts/run_eval.py         writes reports/evaluation.md
-tests/                      20 tests pinning the analysis layer
+tests/                      23 tests pinning the analysis layer
 ```
 
 ## Stack

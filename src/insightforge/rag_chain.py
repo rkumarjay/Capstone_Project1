@@ -96,7 +96,9 @@ class InsightForgeAssistant:
         self.kb = knowledge_base
         self.retriever = InsightForgeRetriever(kb=knowledge_base)
         self.llm = llm if llm is not None else build_llm()
-        self.memory = memory or ConversationMemory()
+        # Not `memory or ...`: ConversationMemory defines __len__, so an empty
+        # (but caller-owned) memory is falsy and would be silently replaced.
+        self.memory = memory if memory is not None else ConversationMemory()
         self.recommend = recommend
 
     # ------------------------------------------------------------------ build

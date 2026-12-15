@@ -1,0 +1,7 @@
+InsightForge is a LangChain + RAG business-intelligence assistant over sales_data.csv, using Anthropic Claude (claude-opus-5) with local all-MiniLM-L6-v2 embeddings in FAISS. Core design: the LLM never computes a number. pandas pre-computes every statistic into 171 "stat documents"; a custom hybrid retriever (overview injection + entity/keyword routing + FAISS semantic search) supplies them; the model only interprets and cites them.
+
+Results: QAEvalChain 24/24 (100%), independent numeric check 24/24, a negative control confirms wrong answers are rejected, and 23 unit tests pass.
+
+The notebook is self-contained: it writes each module with %%writefile, then runs all 7 steps with saved outputs. Chat/evaluation cells need ANTHROPIC_API_KEY in a .env file; analysis, retriever and chart cells run offline. UI: streamlit run app.py (Chat, Dashboard, Evaluation, Data tabs).
+
+Data caveats handled: the last month has only 4 days (excluded from trend comparisons), and the 55+ age band spans 15 years (compared on mean sale, not total).

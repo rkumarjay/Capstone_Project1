@@ -99,10 +99,17 @@ class InsightForgeRetriever(BaseRetriever):
         for g in genders:
             docs += self.kb.by_metadata(topic="gender", key=g)
 
-        # product x region only when the question names both
+        # product x region: naming both pulls the exact cell. Naming one side
+        # while asking about the other ("which product sold best in the West?")
+        # pulls that whole row or column, so the answer can rank within it.
         for p in products:
             for r in regions:
                 docs += self.kb.by_metadata(topic="product_region", key=f"{p}|{r}")
+        cells = self.kb.by_metadata(topic="product_region")
+        if regions and not products and any(w in q for w in ("product", "widget")):
+            docs += [d for d in cells if d.metadata["key"].split("|")[1] in regions]
+        if products and not regions and "region" in q:
+            docs += [d for d in cells if d.metadata["key"].split("|")[0] in products]
 
         for m in QUARTER_RE.finditer(query):
             docs += self.kb.by_metadata(topic="quarter", key=f"{m.group(1)}-Q{m.group(2)}")

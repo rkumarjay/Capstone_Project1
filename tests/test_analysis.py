@@ -135,6 +135,29 @@ def test_retriever_routes_named_entities(kb):
     assert "Widget A|West" in keys
 
 
+def test_retriever_ranks_within_a_named_region(kb):
+    # A follow-up resolved by memory often names only one side of the matrix.
+    keys = {d.metadata.get("key")
+            for d in InsightForgeRetriever(kb=kb).invoke(
+                "Which product sold best in the West region?")}
+    assert {f"Widget {w}|West" for w in "ABCD"} <= keys
+
+
+def test_retriever_compares_a_named_product_across_regions(kb):
+    keys = {d.metadata.get("key")
+            for d in InsightForgeRetriever(kb=kb).invoke(
+                "Which region is strongest for Widget C?")}
+    assert {f"Widget C|{r}" for r in ("East", "North", "South", "West")} <= keys
+
+
+def test_assistant_keeps_a_caller_supplied_empty_memory(analyzer, kb):
+    from insightforge.rag_chain import ConversationMemory, InsightForgeAssistant
+
+    memory = ConversationMemory()  # empty, so falsy via __len__
+    assistant = InsightForgeAssistant(analyzer, kb, llm=object(), memory=memory)
+    assert assistant.memory is memory
+
+
 def test_retriever_routes_time_periods(kb):
     r = InsightForgeRetriever(kb=kb)
     assert "2023" in {d.metadata.get("key") for d in r.invoke("total sales in 2023")}

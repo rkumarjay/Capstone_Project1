@@ -42,7 +42,7 @@ from insightforge.evaluation import (
     run_negative_control,
     summarize,
 )
-from insightforge.rag_chain import InsightForgeAssistant
+from insightforge.rag_chain import ConversationMemory, InsightForgeAssistant
 from insightforge.visualizations import ALL_CHARTS
 
 st.set_page_config(page_title="InsightForge", page_icon="📈", layout="wide")
@@ -62,10 +62,33 @@ def build_analyzer(_df: pd.DataFrame) -> SalesAnalyzer:
 
 @st.cache_resource(show_spinner="Building the knowledge base...")
 def build_assistant(_df: pd.DataFrame, use_embeddings: bool) -> InsightForgeAssistant:
+    """Knowledge base + LLM client, built once per process and shared by all sessions."""
     return InsightForgeAssistant.from_dataframe(_df, use_embeddings=use_embeddings)
 
 
+def session_assistant(use_embeddings: bool, *, recommend: bool = True) -> InsightForgeAssistant:
+    """An assistant bound to this browser session's own conversation memory.
+
+    The knowledge base and LLM client are expensive and safe to share, but
+    `st.cache_resource` hands the *same object* to every session, so memory kept
+    on the cached assistant would leak one user's conversation into another's.
+    """
+    shared = build_assistant(df, use_embeddings)
+    return InsightForgeAssistant(shared.analyzer, shared.kb, llm=shared.llm,
+                                 memory=st.session_state.memory, recommend=recommend)
+
+
+def markdown_safe(text: str) -> str:
+    """Escape `$` so currency figures are not rendered as LaTeX math.
+
+    Streamlit's markdown treats a pair of dollar signs as an inline formula, so
+    an answer quoting "$572.00 ... $582.00" would otherwise render garbled.
+    """
+    return text.replace("$", r"\$")
+
+
 st.session_state.setdefault("history", [])
+st.session_state.setdefault("memory", ConversationMemory())
 st.session_state.setdefault("evaluation", None)
 st.session_state.setdefault("negative_control", None)
 
@@ -106,8 +129,7 @@ with st.sidebar:
 
     if st.button("Clear chat history", width="stretch"):
         st.session_state.history = []
-        if key_present:
-            build_assistant(df, use_embeddings).reset()
+        st.session_state.memory.clear()
         st.rerun()
 
 tabs = st.tabs(["💬 Chat", "📊 Dashboard", "🧪 Evaluation", "🗂️ Data"])
@@ -136,27 +158,29 @@ with tabs[0]:
                                  placeholder="e.g. which widget is struggling in the south?")
 
         if st.button("Ask", type="primary") and question.strip():
-            assistant = build_assistant(df, use_embeddings)
-            assistant.recommend = show_recommendations
+            assistant = session_assistant(use_embeddings, recommend=show_recommendations)
             with st.spinner("Retrieving statistics and answering..."):
                 result = assistant.ask(question)
             st.session_state.history.insert(0, result)
 
         for index, result in enumerate(st.session_state.history):
             st.divider()
-            st.markdown(f"**You:** {result['question']}")
+            st.markdown(markdown_safe(f"**You:** {result['question']}"))
             if result["standalone_question"] != result["question"]:
-                st.caption(f"Condensed with memory to: *{result['standalone_question']}*")
-            st.markdown(result["answer"])
+                st.caption(markdown_safe(
+                    f"Condensed with memory to: *{result['standalone_question']}*"))
+            st.markdown(markdown_safe(result["answer"]))
 
             if result.get("recommendations"):
                 with st.expander("Recommendations", expanded=False):
-                    st.markdown(result["recommendations"])
+                    st.markdown(markdown_safe(result["recommendations"]))
 
             trace = result.get("retrieval_trace") or {}
             if trace:
                 st.caption("Retrieval: " + " · ".join(
-                    f"**{count}** {source}" for source, count in trace.items()))
+                    f"**{trace[source]}** {source}"
+                    for source in ("overview", "keyword", "semantic", "returned")
+                    if source in trace))
             with st.expander(f"Retrieved statistics ({len(result['sources'])})"):
                 for text, metadata in zip(result["sources"], result["source_metadata"]):
                     st.caption(f"`{metadata.get('topic', 'stat')}`"
@@ -235,7 +259,8 @@ with tabs[2]:
         control = right.button("Run negative control", width="stretch")
 
         if run:
-            assistant = build_assistant(df, use_embeddings)
+            # Recommendations are not graded, so skip that third LLM call per question.
+            assistant = session_assistant(use_embeddings, recommend=False)
             with st.spinner(f"Answering and grading {limit} questions..."):
                 st.session_state.evaluation = run_evaluation(
                     assistant, examples, limit=limit)
@@ -317,7 +342,9 @@ with tabs[3]:
     st.caption("The single source of numeric truth. Everything the assistant says is "
                "derived from these tables.")
     views = {
-        "Overall summary": lambda: pd.DataFrame([analyzer.overall_summary()]).T
+        "Overall summary": lambda: pd.DataFrame([{
+                               k: round(v, 2) if isinstance(v, float) else v
+                               for k, v in analyzer.overall_summary().items()}]).T
                                      .rename(columns={0: "value"}).astype(str),
         "By year": analyzer.sales_by_year,
         "By quarter": analyzer.sales_by_quarter,

@@ -28,6 +28,10 @@ Rules:
 - Be concise and concrete: lead with the number, then the interpretation.
 - The dataset is a fixed historical extract. Describe it in the past tense and
   do not present any period as a forecast.
+- Use the recent conversation only to resolve references such as "that
+  region". Earlier answers were grounded in statistics retrieved at the time,
+  which may not appear in the current CONTEXT, so do not re-check, correct, or
+  retract them. Answer only the current question.
 """
 
 CONDENSE_PROMPT = ChatPromptTemplate.from_messages([
